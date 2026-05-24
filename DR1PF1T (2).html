@@ -1,0 +1,1995 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DR1PF1T — Collaborations</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <style>
+        :root {
+            --black: #080808;
+            --white: #f0ede8;
+            --red: #ff1744;
+            --gold: #f5b700;
+            --grey: #1a1a1a;
+            --grey2: #2a2a2a;
+            --muted: #666;
+        }
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Syne', sans-serif;
+            background: var(--black);
+            color: var(--white);
+            min-height: 100vh;
+            overflow-x: hidden;
+            cursor: none;
+        }
+        .cursor {
+            width: 12px; height: 12px;
+            background: var(--red);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.15s ease;
+            transform: translate(-50%, -50%);
+        }
+        .cursor-ring {
+            width: 36px; height: 36px;
+            border: 1.5px solid rgba(255,23,68,0.5);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9998;
+            transition: transform 0.35s ease;
+            transform: translate(-50%, -50%);
+        }
+        body::before {
+            content: '';
+            position: fixed; inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 1000;
+            opacity: 0.3;
+        }
+        header {
+            position: fixed; top: 0; left: 0; right: 0;
+            z-index: 500;
+            padding: 0 40px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            background: rgba(8,8,8,0.92);
+            backdrop-filter: blur(12px);
+        }
+        .logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 26px;
+            letter-spacing: 3px;
+            color: var(--white);
+            cursor: pointer;
+        }
+        .logo span { color: var(--red); }
+        nav { display: flex; align-items: center; gap: 8px; }
+        .nav-btn {
+            font-family: 'DM Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            padding: 8px 18px;
+            border-radius: 2px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .nav-ghost {
+            background: transparent;
+            color: var(--muted);
+            border: 1px solid transparent;
+        }
+        .nav-ghost:hover { color: var(--white); border-color: rgba(255,255,255,0.15); }
+        .nav-solid { background: var(--red); color: var(--white); font-weight: 700; }
+        .nav-solid:hover { background: #e0001a; }
+        .user-badge {
+            font-family: 'DM Mono', monospace;
+            font-size: 11px;
+            color: var(--gold);
+            padding: 6px 14px;
+            border: 1px solid rgba(245,183,0,0.3);
+            border-radius: 2px;
+            display: none;
+        }
+        .page { display: none; padding-top: 64px; min-height: 100vh; }
+        .page.active { display: block; animation: pageIn 0.4s ease; }
+        @keyframes pageIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+        .hero {
+            position: relative;
+            min-height: calc(100vh - 64px);
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+        }
+        .hero-bg {
+            position: absolute; inset: 0;
+            background:
+                radial-gradient(ellipse 60% 70% at 70% 50%, rgba(255,23,68,0.08) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 40% at 20% 80%, rgba(245,183,0,0.05) 0%, transparent 60%);
+        }
+        .hero-grid {
+            position: absolute; inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 80px 80px;
+        }
+        .hero-ticker {
+            position: absolute; bottom: 0; left: 0; right: 0;
+            height: 40px;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            overflow: hidden;
+            display: flex; align-items: center;
+        }
+        .ticker-track {
+            display: flex; gap: 60px;
+            white-space: nowrap;
+            animation: ticker 20s linear infinite;
+            font-family: 'DM Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 2px;
+            color: var(--muted);
+            text-transform: uppercase;
+        }
+        @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+        .hero-content {
+            position: relative;
+            z-index: 10;
+            padding: 80px 60px;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+        .hero-eyebrow {
+            font-family: 'DM Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 4px;
+            color: var(--red);
+            text-transform: uppercase;
+            margin-bottom: 24px;
+            display: flex; align-items: center; gap: 12px;
+        }
+        .hero-eyebrow::before {
+            content: '';
+            display: inline-block;
+            width: 32px; height: 1px;
+            background: var(--red);
+        }
+        .hero-h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(72px, 12vw, 160px);
+            line-height: 0.9;
+            letter-spacing: -2px;
+            margin-bottom: 32px;
+        }
+        .hero-h1 em { font-style: normal; color: var(--red); }
+        .hero-h1 .outline {
+            -webkit-text-stroke: 1px rgba(240,237,232,0.2);
+            color: transparent;
+        }
+        .hero-sub {
+            font-family: 'DM Mono', monospace;
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.8;
+            max-width: 460px;
+            margin-bottom: 48px;
+        }
+        .hero-actions { display: flex; gap: 16px; flex-wrap: wrap; }
+        .btn-hero {
+            font-family: 'DM Mono', monospace;
+            font-size: 12px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding: 16px 36px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+        .btn-fill { background: var(--red); color: var(--white); }
+        .btn-fill:hover { background: #e0001a; }
+        .btn-outline { background: transparent; color: var(--white); border: 1px solid rgba(255,255,255,0.2); }
+        .btn-outline:hover { border-color: var(--white); }
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            border-top: 1px solid rgba(255,255,255,0.06);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            margin: 0 60px;
+        }
+        .stat-item { padding: 40px; border-right: 1px solid rgba(255,255,255,0.06); }
+        .stat-item:last-child { border-right: none; }
+        .stat-num { font-family: 'Bebas Neue', sans-serif; font-size: 48px; color: var(--white); line-height: 1; }
+        .stat-num span { color: var(--red); }
+        .stat-label { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; margin-top: 8px; }
+        .section { padding: 80px 60px; max-width: 1200px; margin: 0 auto; }
+        .section-label { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 4px; color: var(--red); text-transform: uppercase; margin-bottom: 16px; }
+        .section-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(36px, 5vw, 60px); line-height: 1; margin-bottom: 48px; }
+        .collab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: rgba(255,255,255,0.04); }
+        .collab-tile {
+            background: var(--black);
+            padding: 48px;
+            position: relative;
+            overflow: hidden;
+            transition: background 0.3s;
+        }
+        .collab-tile:hover { background: var(--grey); }
+        .collab-tile::before {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0; height: 2px;
+            background: var(--red);
+            transform: scaleX(0); transform-origin: left;
+            transition: transform 0.3s ease;
+        }
+        .collab-tile:hover::before { transform: scaleX(1); }
+        .tile-icon { font-size: 32px; margin-bottom: 20px; }
+        .tile-title { font-family: 'Bebas Neue', sans-serif; font-size: 32px; letter-spacing: 1px; margin-bottom: 12px; }
+        .tile-desc { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted); line-height: 1.9; }
+        .tile-tag { display: inline-block; margin-top: 20px; font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; padding: 6px 12px; border: 1px solid rgba(255,23,68,0.3); color: var(--red); }
+        .auth-wrap { min-height: calc(100vh - 64px); display: flex; align-items: center; justify-content: center; padding: 60px 20px; }
+        .auth-box { width: 100%; max-width: 460px; }
+        .auth-head { margin-bottom: 48px; }
+        .auth-eyebrow { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 3px; color: var(--red); text-transform: uppercase; margin-bottom: 12px; }
+        .auth-title { font-family: 'Bebas Neue', sans-serif; font-size: 52px; line-height: 1; }
+        .field { margin-bottom: 24px; }
+        .field label { display: block; font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+        .field input, .field select, .field textarea {
+            width: 100%;
+            padding: 14px 16px;
+            background: var(--grey);
+            border: 1px solid rgba(255,255,255,0.06);
+            color: var(--white);
+            font-family: 'DM Mono', monospace;
+            font-size: 13px;
+            border-radius: 2px;
+            transition: border-color 0.2s;
+            outline: none;
+            appearance: none;
+        }
+        .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--red); background: rgba(255,23,68,0.04); }
+        .field textarea { resize: vertical; min-height: 120px; line-height: 1.7; }
+        .field select { cursor: pointer; }
+        .field select option { background: var(--grey); }
+        .btn-submit {
+            width: 100%; padding: 16px;
+            background: var(--red); color: var(--white);
+            border: none;
+            font-family: 'DM Mono', monospace;
+            font-size: 12px; letter-spacing: 3px; text-transform: uppercase;
+            cursor: pointer; transition: background 0.2s, transform 0.1s;
+            margin-top: 8px;
+        }
+        .btn-submit:hover { background: #e0001a; }
+        .btn-submit:active { transform: scale(0.99); }
+        .btn-submit:disabled { background: var(--muted); cursor: not-allowed; }
+        .auth-switch { margin-top: 32px; font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted); text-align: center; }
+        .auth-switch a { color: var(--red); cursor: pointer; text-decoration: none; font-weight: 500; transition: opacity 0.2s; }
+        .auth-switch a:hover { opacity: 0.7; }
+        .collab-wrap { max-width: 760px; margin: 0 auto; padding: 60px 20px 80px; }
+        .collab-type-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-bottom: 40px; background: rgba(255,255,255,0.04); }
+        .type-card { background: var(--black); padding: 28px; cursor: pointer; transition: background 0.2s; position: relative; }
+        .type-card:hover { background: var(--grey); }
+        .type-card.selected { background: rgba(255,23,68,0.06); outline: 1px solid var(--red); }
+        .type-card input[type="radio"] { display: none; }
+        .type-card-icon { font-size: 24px; margin-bottom: 12px; }
+        .type-card-name { font-family: 'Bebas Neue', sans-serif; font-size: 24px; letter-spacing: 1px; margin-bottom: 8px; }
+        .type-card-desc { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); line-height: 1.7; }
+        .type-card-check { position: absolute; top: 16px; right: 16px; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--muted); display: flex; align-items: center; justify-content: center; font-size: 11px; transition: all 0.2s; }
+        .type-card.selected .type-card-check { background: var(--red); border-color: var(--red); color: white; }
+        .form-divider { height: 1px; background: rgba(255,255,255,0.06); margin: 32px 0; }
+        .form-section-label { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); margin-bottom: 24px; }
+        .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .alert { padding: 16px 20px; border-radius: 2px; font-family: 'DM Mono', monospace; font-size: 12px; margin-bottom: 24px; display: none; line-height: 1.6; }
+        .alert.show { display: block; animation: alertIn 0.3s ease; }
+        @keyframes alertIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } }
+        .alert-error { background: rgba(255,23,68,0.08); border: 1px solid rgba(255,23,68,0.3); color: #ff6b80; }
+        .alert-success { background: rgba(0,200,100,0.06); border: 1px solid rgba(0,200,100,0.2); color: #60e09a; }
+        .success-screen { text-align: center; padding: 80px 40px; }
+        .success-icon { font-size: 56px; margin-bottom: 24px; }
+        .success-title { font-family: 'Bebas Neue', sans-serif; font-size: 52px; margin-bottom: 16px; }
+        .success-sub { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--muted); line-height: 1.8; max-width: 400px; margin: 0 auto 40px; }
+        .why-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; background: rgba(255,255,255,0.04); }
+        .why-item {
+            background: var(--black);
+            padding: 34px 28px;
+            min-height: 220px;
+            border-top: 2px solid transparent;
+            transition: background 0.25s, border-color 0.25s;
+        }
+        .why-item:hover { background: var(--grey); border-color: var(--gold); }
+        .why-num { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--gold); letter-spacing: 2px; margin-bottom: 28px; }
+        .why-title { font-family: 'Bebas Neue', sans-serif; font-size: 30px; letter-spacing: 1px; margin-bottom: 12px; line-height: 1; }
+        .why-desc { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted); line-height: 1.8; }
+        .pricing-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; background: rgba(255,255,255,0.04); }
+        .price-card {
+            background: var(--black);
+            padding: 34px 28px;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            border-top: 2px solid transparent;
+            transition: background 0.25s, border-color 0.25s;
+        }
+        .price-card:hover { background: var(--grey); border-color: var(--red); }
+        .price-card.featured { background: rgba(255,23,68,0.06); border-top-color: var(--red); }
+        .price-name { font-family: 'Bebas Neue', sans-serif; font-size: 32px; letter-spacing: 1px; line-height: 1; margin-bottom: 14px; }
+        .price-value { font-family: 'Bebas Neue', sans-serif; font-size: 44px; line-height: 1; color: var(--white); margin-bottom: 20px; }
+        .price-value span { color: var(--red); }
+        .price-desc { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted); line-height: 1.8; margin-bottom: 24px; }
+        .price-list { display: grid; gap: 10px; margin-top: auto; }
+        .price-list span { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); line-height: 1.5; }
+        .asset-band {
+            display: grid;
+            grid-template-columns: 0.8fr 1.2fr;
+            gap: 2px;
+            background: rgba(255,255,255,0.04);
+        }
+        .asset-panel {
+            background: var(--black);
+            padding: 38px;
+            min-height: 260px;
+        }
+        .asset-panel.dark { background: var(--grey); }
+        .asset-title { font-family: 'Bebas Neue', sans-serif; font-size: 38px; line-height: 1; letter-spacing: 1px; margin-bottom: 16px; }
+        .asset-copy { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted); line-height: 1.9; max-width: 520px; }
+        .asset-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 26px; }
+        .asset-check { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--white); padding: 12px 14px; border: 1px solid rgba(255,255,255,0.08); background: rgba(8,8,8,0.45); }
+        .faq-list { display: grid; gap: 2px; background: rgba(255,255,255,0.04); }
+        .faq-item {
+            background: var(--black);
+            padding: 28px 32px;
+            display: grid;
+            grid-template-columns: 0.8fr 1.2fr;
+            gap: 28px;
+            align-items: start;
+        }
+        .faq-q { font-family: 'Bebas Neue', sans-serif; font-size: 28px; letter-spacing: 1px; line-height: 1; }
+        .faq-a { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted); line-height: 1.8; }
+        .field-help { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); line-height: 1.7; margin-top: 8px; }
+        .profile-wrap { max-width: 1040px; margin: 0 auto; padding: 60px 20px 90px; }
+        .profile-intro { display: flex; justify-content: space-between; gap: 32px; align-items: flex-end; margin-bottom: 36px; }
+        .profile-copy { max-width: 560px; }
+        .profile-sub { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--muted); line-height: 1.8; margin-top: 16px; }
+        .profile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+        .profile-panel {
+            background: var(--grey);
+            border: 1px solid rgba(255,255,255,0.07);
+            padding: 28px;
+            border-radius: 2px;
+        }
+        .profile-panel.wide { margin-top: 16px; }
+        .panel-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+        .profile-label { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
+        .profile-value { font-family: 'Bebas Neue', sans-serif; font-size: 34px; letter-spacing: 1px; line-height: 1; }
+        .profile-meta { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted); line-height: 1.7; margin-top: 10px; word-break: break-word; }
+        .profile-kpi { font-family: 'Bebas Neue', sans-serif; font-size: 48px; line-height: 1; }
+        .profile-kpi span { color: var(--red); }
+        .application-list { display: grid; gap: 12px; }
+        .application-row {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr auto;
+            gap: 16px;
+            align-items: center;
+            padding: 18px;
+            background: rgba(8,8,8,0.65);
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+        .application-title { font-family: 'Bebas Neue', sans-serif; font-size: 24px; letter-spacing: 1px; line-height: 1; margin-bottom: 6px; }
+        .application-meta { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); line-height: 1.7; }
+        .status-pill { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: #60e09a; border: 1px solid rgba(96,224,154,0.35); padding: 8px 12px; white-space: nowrap; }
+        .empty-state { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted); line-height: 1.8; padding: 24px; background: rgba(8,8,8,0.65); border: 1px dashed rgba(255,255,255,0.12); }
+        .siret-status {
+            display: none;
+            margin-top: 10px;
+            padding: 12px 14px;
+            border-radius: 2px;
+            font-family: 'DM Mono', monospace;
+            font-size: 11px;
+            line-height: 1.6;
+            border: 1px solid rgba(255,255,255,0.08);
+            background: rgba(255,255,255,0.03);
+            color: var(--muted);
+        }
+        .siret-status.show { display: block; }
+        .siret-status.loading { color: var(--gold); border-color: rgba(245,183,0,0.35); background: rgba(245,183,0,0.06); }
+        .siret-status.valid { color: #60e09a; border-color: rgba(96,224,154,0.35); background: rgba(0,200,100,0.06); }
+        .siret-status.warn { color: var(--gold); border-color: rgba(245,183,0,0.35); background: rgba(245,183,0,0.06); }
+        .siret-status.error { color: #ff6b80; border-color: rgba(255,23,68,0.35); background: rgba(255,23,68,0.08); }
+        .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.2); border-top-color: white; border-radius: 50%; animation: spin 0.6s linear infinite; vertical-align: middle; margin-right: 8px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        footer { border-top: 1px solid rgba(255,255,255,0.06); padding: 32px 60px; display: flex; justify-content: space-between; align-items: center; }
+        .footer-logo { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 2px; }
+        .footer-logo span { color: var(--red); }
+        .footer-link { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); text-decoration: none; letter-spacing: 1px; transition: color 0.2s; }
+        .footer-link:hover { color: var(--white); }
+        @media (max-width: 768px) {
+            header { padding: 0 16px; }
+            nav { gap: 6px; }
+            .nav-btn { font-size: 10px; padding: 6px 12px; letter-spacing: 1px; }
+            .user-badge { font-size: 10px; padding: 5px 10px; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            .hero-content { padding: 60px 24px; }
+
+            /* Stats bar — défilement horizontal */
+            .stats-bar {
+                display: flex;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                scroll-snap-type: x mandatory;
+                margin: 0;
+                border-left: none;
+                border-right: none;
+            }
+            .stats-bar::-webkit-scrollbar { display: none; }
+            .stat-item {
+                flex: 0 0 70vw;
+                scroll-snap-align: start;
+                border-right: 1px solid rgba(255,255,255,0.06);
+                border-bottom: none;
+                padding: 28px 24px;
+                min-width: 200px;
+            }
+
+            .section { padding: 60px 24px; }
+            .collab-grid { grid-template-columns: 1fr; }
+            .collab-tile { padding: 32px 24px; }
+
+            /* Why grid — défilement horizontal */
+            .why-grid {
+                display: flex;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                scroll-snap-type: x mandatory;
+                background: transparent;
+                gap: 2px;
+            }
+            .why-grid::-webkit-scrollbar { display: none; }
+            .why-item {
+                flex: 0 0 75vw;
+                scroll-snap-align: start;
+                min-height: auto;
+                padding: 28px 24px;
+                background: var(--black);
+            }
+
+            /* Pricing grid — défilement horizontal */
+            .pricing-grid {
+                display: flex;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                scroll-snap-type: x mandatory;
+                background: transparent;
+                gap: 2px;
+            }
+            .pricing-grid::-webkit-scrollbar { display: none; }
+            .price-card {
+                flex: 0 0 75vw;
+                scroll-snap-align: start;
+                min-height: auto;
+                padding: 28px 24px;
+            }
+
+            /* Swipe hint */
+            .swipe-hint {
+                font-family: 'DM Mono', monospace;
+                font-size: 10px;
+                color: var(--muted);
+                letter-spacing: 2px;
+                text-align: right;
+                margin-bottom: 10px;
+                display: flex;
+                align-items: center;
+                justify-content: flex-end;
+                gap: 6px;
+            }
+            .swipe-hint::after { content: '→'; color: var(--red); }
+
+            .asset-band { grid-template-columns: 1fr; }
+            .asset-panel { min-height: auto; padding: 28px 24px; }
+            .asset-checks { grid-template-columns: 1fr; }
+            .faq-item { grid-template-columns: 1fr; gap: 12px; padding: 26px 24px; }
+            .profile-intro { display: block; }
+            .profile-intro .btn-hero { width: 100%; margin-top: 24px; }
+            .profile-grid { grid-template-columns: 1fr; }
+            .application-row { grid-template-columns: 1fr; }
+            .collab-type-grid { grid-template-columns: 1fr; }
+            .field-row { grid-template-columns: 1fr; }
+            footer { flex-direction: column; gap: 16px; padding: 24px; text-align: center; }
+            .hero-h1 { font-size: clamp(56px, 18vw, 100px); }
+        }
+        /* Chat IA */
+        .chat-widget {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            font-family: 'Syne', sans-serif;
+        }
+        .chat-button {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--red);
+            color: var(--white);
+            border: none;
+            cursor: pointer;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(255, 23, 68, 0.4);
+            transition: all 0.3s ease;
+        }
+        .chat-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 16px rgba(255, 23, 68, 0.6);
+        }
+        .chat-window {
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            width: 360px;
+            height: 500px;
+            background: var(--grey2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            display: none;
+            flex-direction: column;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            z-index: 999;
+        }
+        .chat-window.active { display: flex; }
+        .chat-header {
+            background: var(--red);
+            color: var(--white);
+            padding: 16px;
+            font-weight: bold;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .chat-close {
+            background: none;
+            border: none;
+            color: var(--white);
+            cursor: pointer;
+            font-size: 18px;
+        }
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .chat-message {
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            line-height: 1.4;
+            max-width: 85%;
+        }
+        .chat-message.user {
+            background: var(--red);
+            color: var(--white);
+            align-self: flex-end;
+        }
+        .chat-message.bot {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--white);
+            align-self: flex-start;
+        }
+        .chat-message.error {
+            background: rgba(255, 23, 68, 0.2);
+            color: #ff7a8a;
+            align-self: flex-start;
+        }
+        .chat-input {
+            padding: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            gap: 8px;
+        }
+        .chat-input input {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: var(--white);
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-family: 'Syne', sans-serif;
+            font-size: 12px;
+        }
+        .chat-input input:focus {
+            outline: none;
+            border-color: var(--red);
+        }
+        .chat-input input::placeholder {
+            color: var(--muted);
+        }
+        .chat-input button {
+            background: var(--red);
+            color: var(--white);
+            border: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+        .chat-input button:hover {
+            background: #e0001a;
+        }
+        .chat-input button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<header>
+    <div class="logo" onclick="goTo('home')">DR1PF<span>1</span>T</div>
+    <nav>
+        <span class="user-badge" id="userBadge"></span>
+        <button class="nav-btn nav-ghost" id="loginBtn" onclick="goTo('login')">Connexion</button>
+        <button class="nav-btn nav-solid" id="registerBtn" onclick="goTo('register')">Rejoindre</button>
+        <button class="nav-btn nav-ghost" id="homeBtn" onclick="goTo('home')" style="display:none;">Accueil</button>
+        <button class="nav-btn nav-ghost" id="assistantBtn" onclick="toggleChatWindow()" style="display:none;">🤖 Assistant IA</button>
+        <button class="nav-btn nav-ghost" id="profileBtn" onclick="goTo('profile')" style="display:none;">Profil</button>
+        <button class="nav-btn nav-ghost" id="logoutBtn" onclick="logout()" style="display:none;">Déconnexion</button>
+    </nav>
+</header>
+
+<!-- HOME -->
+<div class="page active" id="home">
+    <div class="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-grid"></div>
+        <div class="hero-content">
+            <div class="hero-eyebrow">@dr1pf1t.off · TikTok Creator</div>
+            <h1 class="hero-h1">COLLAB<br><em>AVEC</em><br><span class="outline">DR1PF1T</span></h1>
+            <p class="hero-sub">Content creator streetwear &amp; outfits.<br>Contenu viral, audience engagée, esthétique soignée.<br>Proposez votre collab en 2 minutes.</p>
+            <div class="hero-actions">
+                <button class="btn-hero btn-fill" id="heroCollabBtn" onclick="startCollab()">Proposer une collab →</button>
+            </div>
+        </div>
+        <div class="hero-ticker">
+            <div class="ticker-track">
+                <span>Streetwear</span><span>·</span><span>Outfits</span><span>·</span><span>TikTok Viral</span><span>·</span><span>Collab</span><span>·</span><span>Drip</span><span>·</span><span>Fashion</span><span>·</span><span>Accessoires</span><span>·</span><span>Contenu Authentique</span><span>·</span>
+                <span>Streetwear</span><span>·</span><span>Outfits</span><span>·</span><span>TikTok Viral</span><span>·</span><span>Collab</span><span>·</span><span>Drip</span><span>·</span><span>Fashion</span><span>·</span><span>Accessoires</span><span>·</span><span>Contenu Authentique</span><span>·</span>
+            </div>
+        </div>
+    </div>
+    <div class="stats-bar" id="statsBar">
+        <div class="stat-item"><div class="stat-num">1<span>€</span></div><div class="stat-label">Par 1 000 vues — modèle CPM</div></div>
+        <div class="stat-item"><div class="stat-num">100<span>%</span></div><div class="stat-label">Transparent — #ad #sponsored</div></div>
+        <div class="stat-item"><div class="stat-num">48<span>h</span></div><div class="stat-label">Délai de réponse moyen</div></div>
+    </div>
+    <div class="section">
+        <div class="section-label">Modes de collaboration</div>
+        <div class="section-title">COMMENT ÇA<br>MARCHE?</div>
+        <div class="collab-grid">
+            <div class="collab-tile"><div class="tile-icon">💰</div><div class="tile-title">Rémunération CPM</div><div class="tile-desc">1€ pour chaque 1 000 vues générées.<br>Paiement après 30 jours.<br>Idéal pour mesurer le ROI réel.</div><span class="tile-tag">Option 1</span></div>
+            <div class="collab-tile"><div class="tile-icon">📦</div><div class="tile-title">Envoi de Produits</div><div class="tile-desc">Envoi de pièces ou accessoires.<br>Compensation financière possible.<br>Idéal pour collaborations long terme.</div><span class="tile-tag">Option 2</span></div>
+            <div class="collab-tile"><div class="tile-icon">✅</div><div class="tile-title">Contenu Transparent</div><div class="tile-desc">Chaque partenariat est clairement mentionné.<br>#ad et #sponsored toujours présents.<br>Audience confiance = conversion réelle.</div><span class="tile-tag">Éthique</span></div>
+            <div class="collab-tile"><div class="tile-icon">🎬</div><div class="tile-title">Style Streetwear Natif</div><div class="tile-desc">Outfits, fits du jour, hauls.<br>Format short authentique, pas forcé.<br>Communauté streetwear active et engagée.</div><span class="tile-tag">TikTok</span></div>
+        </div>
+    </div>
+    <div class="section">
+        <div class="section-label">Pourquoi DR1PF1T</div>
+        <div class="section-title">UNE COLLAB<br>QUI RESPIRE TIKTOK</div>
+        <div class="swipe-hint" id="whyHint" style="display:none;">Glisse pour voir plus</div>
+        <div class="why-grid">
+            <div class="why-item">
+                <div class="why-num">01</div>
+                <div class="why-title">Culture Streetwear</div>
+                <div class="why-desc">Des fits, des pièces et des briefs pensés pour une audience qui scrolle vite mais repère le vrai style.</div>
+            </div>
+            <div class="why-item">
+                <div class="why-num">02</div>
+                <div class="why-title">Formats Courts</div>
+                <div class="why-desc">Des contenus natifs TikTok : essayage, outfit, haul, unboxing et mise en scène directe du produit.</div>
+            </div>
+            <div class="why-item">
+                <div class="why-num">03</div>
+                <div class="why-title">Process Clair</div>
+                <div class="why-desc">Candidature, vérification SIRET, statut de dossier et mail de confirmation pour éviter les allers-retours inutiles.</div>
+            </div>
+            <div class="why-item">
+                <div class="why-num">04</div>
+                <div class="why-title">Sélection Sérieuse</div>
+                <div class="why-desc">Les projets sont filtrés avant discussion pour garder des collabs crédibles, propres et cohérentes avec DR1PF1T.</div>
+            </div>
+        </div>
+    </div>
+    <div class="section">
+        <div class="section-label">Tarifs et modèles</div>
+        <div class="section-title">CHOISIS LE FORMAT<br>QUI COLLE À TON DROP</div>
+        <div class="swipe-hint" id="pricingHint" style="display:none;">Glisse pour voir plus</div>
+        <div class="pricing-grid">
+            <div class="price-card featured">
+                <div class="price-name">CPM TikTok</div>
+                <div class="price-value">1<span>€</span></div>
+                <div class="price-desc">Pour chaque 1 000 vues générées sur la vidéo publiée.</div>
+                <div class="price-list">
+                    <span>• Paiement après 30 jours</span>
+                    <span>• Statistiques vérifiées</span>
+                    <span>• Idéal pour tester une marque</span>
+                </div>
+            </div>
+            <div class="price-card">
+                <div class="price-name">Envoi Produit</div>
+                <div class="price-value">À discuter</div>
+                <div class="price-desc">La marque envoie les pièces, puis DR1PF1T valide le format créatif.</div>
+                <div class="price-list">
+                    <span>• Unboxing, outfit ou haul</span>
+                    <span>• Compensation possible</span>
+                    <span>• Adapté aux premières collabs</span>
+                </div>
+            </div>
+            <div class="price-card">
+                <div class="price-name">Forfait Vidéo</div>
+                <div class="price-value">Sur devis</div>
+                <div class="price-desc">Une vidéo dédiée avec brief, mise en scène produit et mention sponsorisée.</div>
+                <div class="price-list">
+                    <span>• Format TikTok court</span>
+                    <span>• Brief validé avant tournage</span>
+                    <span>• Livraison selon période choisie</span>
+                </div>
+            </div>
+            <div class="price-card">
+                <div class="price-name">Pack Collab</div>
+                <div class="price-value">3 vidéos</div>
+                <div class="price-desc">Pour les marques qui veulent installer un drop ou une campagne sur plusieurs posts.</div>
+                <div class="price-list">
+                    <span>• Série de contenus</span>
+                    <span>• Suivi des performances</span>
+                    <span>• Priorité aux projets cohérents</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="section">
+        <div class="section-label">Logo et visuels</div>
+        <div class="section-title">ENVOIE UN BRIEF<br>UTILISABLE DIRECT</div>
+        <div class="asset-band">
+            <div class="asset-panel">
+                <div class="asset-title">PAS BESOIN D'UPLOAD LOURD</div>
+                <div class="asset-copy">Le formulaire accepte des liens vers vos fichiers : logo, photos produits, dossier Drive, brief PDF ou page produit. C'est plus simple et ça marche mieux pour un site statique.</div>
+            </div>
+            <div class="asset-panel dark">
+                <div class="asset-title">À PRÉPARER</div>
+                <div class="asset-copy">Plus le brief est clair, plus la réponse peut être rapide. Les liens seront ajoutés automatiquement dans le mail de candidature.</div>
+                <div class="asset-checks">
+                    <div class="asset-check">Logo propre</div>
+                    <div class="asset-check">Photos produits</div>
+                    <div class="asset-check">Liens des pièces</div>
+                    <div class="asset-check">Contraintes créatives</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="section">
+        <div class="section-label">FAQ</div>
+        <div class="section-title">LES QUESTIONS<br>AVANT DE COLLAB</div>
+        <div class="faq-list">
+            <div class="faq-item">
+                <div class="faq-q">Quand est-ce que je reçois une réponse ?</div>
+                <div class="faq-a">Le délai moyen est de 48h. Si le dossier est complet avec SIRET, liens produits et budget clair, la réponse peut arriver plus vite.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q">Est-ce que les vidéos sont indiquées comme sponsorisées ?</div>
+                <div class="faq-a">Oui. Les collaborations payées ou compensées sont annoncées clairement avec les mentions adaptées comme #ad ou #sponsored.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q">Comment fonctionne le paiement CPM ?</div>
+                <div class="faq-a">Le modèle CPM est basé sur 1€ pour chaque 1 000 vues. Les statistiques sont regardées après 30 jours pour laisser la vidéo respirer.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q">Quels produits sont acceptés ?</div>
+                <div class="faq-a">Streetwear, sneakers, accessoires, bijoux, sacs, casquettes et pièces outfit. Le produit doit rester cohérent avec l'univers DR1PF1T.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q">Est-ce que DR1PF1T peut refuser une marque ?</div>
+                <div class="faq-a">Oui. Une candidature peut être refusée si le produit ne colle pas à l'image, si le SIRET n'est pas valide, si le brief manque d'informations ou si la marque paraît douteuse.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q">Qu'est-ce que je dois envoyer dans le formulaire ?</div>
+                <div class="faq-a">Il faut au minimum le SIRET, l'email, la catégorie, les produits à promouvoir et les liens utiles : site, réseau social, logo, visuels ou brief PDF.</div>
+            </div>
+        </div>
+    </div>
+    <footer>
+        <div class="footer-logo">DR1PF<span>1</span>T</div>
+        <a href="https://www.tiktok.com/@dr1pf1t.off?is_from_webapp=1&sender_device=pc" target="_blank" class="footer-link">@dr1pf1t.off sur TikTok ↗</a>
+    </footer>
+</div>
+
+<!-- REGISTER -->
+<div class="page" id="register">
+    <div class="auth-wrap">
+        <div class="auth-box">
+            <div class="auth-head">
+                <div class="auth-eyebrow">Nouveau partenaire</div>
+                <div class="auth-title">CRÉER UN COMPTE</div>
+            </div>
+            <div class="alert alert-error" id="registerError"></div>
+            <div class="field"><label>Nom et prénom *</label><input type="text" id="regBrand" placeholder="Ex: Diego Martin"></div>
+            <div class="field"><label>Email *</label><input type="email" id="regEmail" placeholder="ton@email.com"></div>
+            <div class="field"><label>Mot de passe *</label><input type="password" id="regPassword" placeholder="Au moins 8 caractères"></div>
+            <button class="btn-submit" id="registerSubmit" onclick="register()">Créer mon compte →</button>
+            <div class="auth-switch">Déjà partenaire ? <a onclick="goTo('login')">Se connecter</a></div>
+        </div>
+    </div>
+</div>
+
+<!-- LOGIN -->
+<div class="page" id="login">
+    <div class="auth-wrap">
+        <div class="auth-box">
+            <div class="auth-head">
+                <div class="auth-eyebrow">Espace partenaire</div>
+                <div class="auth-title">CONNEXION</div>
+            </div>
+            <div class="alert alert-error" id="loginError"></div>
+            <div class="alert alert-success" id="loginSuccess"></div>
+            <div class="field"><label>Email *</label><input type="email" id="loginEmail" placeholder="contact@tamarque.com"></div>
+            <div class="field"><label>Mot de passe *</label><input type="password" id="loginPassword" placeholder="Ton mot de passe"></div>
+            <button class="btn-submit" id="loginSubmit" onclick="login()">Accéder →</button>
+            <div class="auth-switch"><a onclick="goTo('forgot')">Mot de passe oublié ?</a></div>
+            <div class="auth-switch">Pas encore de compte ? <a onclick="goTo('register')">S'inscrire gratuitement</a></div>
+        </div>
+    </div>
+</div>
+
+<!-- FORGOT PASSWORD -->
+<div class="page" id="forgot">
+    <div class="auth-wrap">
+        <div class="auth-box">
+            <div class="auth-head">
+                <div class="auth-eyebrow">Sécurité du compte</div>
+                <div class="auth-title">MOT DE PASSE OUBLIÉ</div>
+            </div>
+
+            <div class="alert alert-error" id="forgotError"></div>
+            <div class="alert alert-success" id="forgotSuccess"></div>
+
+            <div id="resetEmailStep">
+                <div class="field">
+                    <label>Email du compte *</label>
+                    <input type="email" id="resetEmail" placeholder="ton@email.com">
+                </div>
+                <button class="btn-submit" id="resetSendSubmit" onclick="sendResetCode()">Modifier le mot de passe →</button>
+            </div>
+
+            <div id="resetCodeStep" style="display:none;">
+                <div class="field">
+                    <label>Code reçu par mail *</label>
+                    <input type="text" id="resetCode" inputmode="numeric" maxlength="6" placeholder="Code à 6 chiffres">
+                </div>
+                <button class="btn-submit" id="resetCodeSubmit" onclick="verifyResetCode()">Valider le code →</button>
+                <div class="auth-switch"><a onclick="showForgotStep('email')">Utiliser un autre email</a></div>
+            </div>
+
+            <div id="resetPasswordStep" style="display:none;">
+                <div class="field">
+                    <label>Nouveau mot de passe *</label>
+                    <input type="password" id="resetNewPassword" placeholder="Au moins 8 caractères">
+                </div>
+                <div class="field">
+                    <label>Confirmer le mot de passe *</label>
+                    <input type="password" id="resetConfirmPassword" placeholder="Répète le mot de passe">
+                </div>
+                <button class="btn-submit" id="resetPasswordSubmit" onclick="changeForgotPassword()">Changer le mot de passe →</button>
+            </div>
+
+            <div class="auth-switch">Tu t'en souviens ? <a onclick="goTo('login')">Retour connexion</a></div>
+        </div>
+    </div>
+</div>
+
+<!-- PROFILE -->
+<div class="page" id="profile">
+    <div class="profile-wrap">
+        <div class="profile-intro">
+            <div class="profile-copy">
+                <div class="auth-eyebrow">Espace partenaire</div>
+                <div class="auth-title">PROFIL PARTENAIRE</div>
+                <p class="profile-sub">Retrouvez vos infos, vos candidatures envoyées et le statut de vos demandes DR1PF1T.</p>
+            </div>
+            <button class="btn-hero btn-fill" onclick="startCollab()">Nouvelle collab →</button>
+        </div>
+
+        <div class="profile-grid">
+            <div class="profile-panel">
+                <div class="profile-label">Compte connecté</div>
+                <div class="profile-value" id="profileName">—</div>
+                <div class="profile-meta" id="profileEmail">—</div>
+            </div>
+            <div class="profile-panel">
+                <div class="profile-label">Candidatures envoyées</div>
+                <div class="profile-kpi"><span id="profileApplicationCount">0</span></div>
+                <div class="profile-meta">Les statuts sont sauvegardés sur ce navigateur avec votre compte local.</div>
+            </div>
+        </div>
+
+        <div class="profile-panel wide">
+            <div class="panel-top">
+                <div>
+                    <div class="profile-label">Suivi des dossiers</div>
+                    <div class="profile-value">MES COLLABS</div>
+                </div>
+                <span class="status-pill">LocalStorage</span>
+            </div>
+            <div class="application-list" id="profileApplications"></div>
+        </div>
+    </div>
+</div>
+
+<!-- COLLABORATION -->
+<div class="page" id="collaboration">
+    <div class="collab-wrap">
+        <div class="auth-head" style="margin-bottom:40px;">
+            <div class="auth-eyebrow">Formulaire partenariat</div>
+            <div class="auth-title">PROPOSER UNE COLLAB</div>
+        </div>
+        <div id="collabFormArea">
+            <div class="alert alert-error" id="collabError"></div>
+            <div class="form-section-label">1 — Mode de collaboration *</div>
+            <div class="collab-type-grid">
+                <div class="type-card" onclick="selectType(this, 'CPM — 1€ / 1 000 vues')">
+                    <input type="radio" name="collabType">
+                    <div class="type-card-check">✓</div>
+                    <div class="type-card-icon">💰</div>
+                    <div class="type-card-name">CPM</div>
+                    <div class="type-card-desc">1€ par 1 000 vues<br>Paiement à 30 jours<br>Idéal pour tester</div>
+                </div>
+                <div class="type-card" onclick="selectType(this, 'Envoi de produits')">
+                    <input type="radio" name="collabType">
+                    <div class="type-card-check">✓</div>
+                    <div class="type-card-icon">📦</div>
+                    <div class="type-card-name">Produits</div>
+                    <div class="type-card-desc">Envoi de pièces<br>Compensation possible<br>Partenariat long terme</div>
+                </div>
+            </div>
+            <div class="form-divider"></div>
+            <div class="form-section-label">2 — Informations de la personne et du projet</div>
+            <div class="field-row">
+                <div class="field"><label>Nom de la marque / projet *</label><input type="text" id="cBrand" placeholder="Ex: DRIP Studio, marque perso…"></div>
+                <div class="field"><label>Nom et prénom du contact *</label><input type="text" id="cContact" placeholder="Prénom Nom"></div>
+            </div>
+            <div class="field">
+                <label>Numéro SIRET de l'entreprise *</label>
+                <input type="text" id="cSiret" inputmode="numeric" maxlength="17" placeholder="14 chiffres">
+                <div class="siret-status" id="siretStatus">DR1PF1T vérifie le SIRET automatiquement dès que les 14 chiffres sont saisis.</div>
+            </div>
+            <div class="field-row">
+                <div class="field"><label>Email *</label><input type="email" id="cEmail" placeholder="contact@marque.com"></div>
+                <div class="field"><label>Téléphone</label><input type="tel" id="cPhone" placeholder="+33 6 12 34 56 78"></div>
+            </div>
+            <div class="field"><label>Site web / Instagram / TikTok de la marque</label><input type="text" id="cSocial" placeholder="https:// ou @handle"></div>
+            <div class="field-row">
+                <div class="field">
+                    <label>Lien logo de la marque</label>
+                    <input type="url" id="cLogoLink" placeholder="Drive, Dropbox, site officiel...">
+                    <div class="field-help">Collez un lien public vers le logo si vous en avez un.</div>
+                </div>
+                <div class="field">
+                    <label>Lien visuels produits</label>
+                    <input type="url" id="cAssetsLink" placeholder="Dossier photos, lookbook, page produit...">
+                    <div class="field-help">Photos produits, lookbook, dossier Drive ou lien catalogue.</div>
+                </div>
+            </div>
+            <div class="field">
+                <label>Lien brief PDF / dossier créatif</label>
+                <input type="url" id="cBriefLink" placeholder="Lien vers le brief complet, optionnel">
+                <div class="field-help">Ajoutez les contraintes, messages obligatoires, dates et éléments créatifs si besoin.</div>
+            </div>
+            <div class="form-divider"></div>
+            <div class="form-section-label">3 — Détails de la proposition</div>
+            <div class="field">
+                <label>Catégorie de produits *</label>
+                <select id="cCategory">
+                    <option value="">Sélectionner…</option>
+                    <option>Vêtements — Hauts (t-shirts, hoodies, vestes…)</option>
+                    <option>Vêtements — Bas (pantalons, shorts, joggers…)</option>
+                    <option>Chaussures / Sneakers</option>
+                    <option>Accessoires (casquettes, sacs, bijoux…)</option>
+                    <option>Streetwear complet</option>
+                    <option>Autre</option>
+                </select>
+            </div>
+            <div class="field"><label>Produits à promouvoir *</label><textarea id="cProducts" placeholder="Décrivez les pièces, les coloris, les références, le style…"></textarea></div>
+            <div class="field">
+                <label>Budget approximatif</label>
+                <select id="cBudget">
+                    <option value="">Non défini / À discuter</option>
+                    <option>Moins de 100€</option>
+                    <option>100€ — 300€</option>
+                    <option>300€ — 500€</option>
+                    <option>500€ — 1 000€</option>
+                    <option>Plus de 1 000€</option>
+                    <option>Uniquement envoi produits</option>
+                </select>
+            </div>
+            <div class="field"><label>Période souhaitée</label><input type="text" id="cPeriod" placeholder="Ex: juin 2025, ASAP, flexible…"></div>
+            <div class="field"><label>Message / directives créatives</label><textarea id="cMessage" placeholder="Brief créatif, contraintes, liens vers les produits…"></textarea></div>
+            <div class="alert" id="collabSubmitStatus"></div>
+            <button class="btn-submit" id="collabSubmit" onclick="submitCollab()">Envoyer la proposition →</button>
+        </div>
+        <div class="success-screen" id="collabSuccessScreen" style="display:none;">
+            <div class="success-icon">🔥</div>
+            <div class="success-title">CANDIDATURE ENVOYÉE !</div>
+            <p class="success-sub">
+                Votre candidature a bien été envoyée.<br>
+                Un mail de confirmation vient aussi d'être envoyé au contact indiqué.
+            </p>
+            <button class="btn-hero btn-fill" onclick="resetCollab()">OK</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ── EmailJS Init ──
+    const EMAILJS_PUBLIC_KEY = 'AeI1vGBG-wiPGSNAF';
+    const EMAILJS_SERVICE = 'service_oz7cuij';
+    const EMAILJS_TEMPLATE = 'template_vouwj64';
+    const RESET_CODE_TTL = 10 * 60 * 1000;
+    const SIRET_API_URL = 'https://recherche-entreprises.api.gouv.fr/search';
+    const SIRET_CACHE_TTL = 7 * 24 * 60 * 60 * 1000;
+    let siretValidation = { status: 'idle', number: '', companyName: '', address: '', fallbackAllowed: false };
+    let siretTimer;
+    if (window.emailjs) {
+        emailjs.init(EMAILJS_PUBLIC_KEY);
+    } else {
+        console.warn('EmailJS non chargé : l’inscription fonctionne, mais l’envoi de mail sera désactivé.');
+    }
+
+    // ── Cursor ──
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    let mx=0,my=0,rx=0,ry=0;
+    document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; cursor.style.left=mx+'px'; cursor.style.top=my+'px'; });
+    (function animRing(){ rx+=(mx-rx)*0.12; ry+=(my-ry)*0.12; ring.style.left=rx+'px'; ring.style.top=ry+'px'; requestAnimationFrame(animRing); })();
+    document.addEventListener('mousedown', ()=>cursor.style.transform='translate(-50%,-50%) scale(1.8)');
+    document.addEventListener('mouseup', ()=>cursor.style.transform='translate(-50%,-50%) scale(1)');
+
+    // ── Nav ──
+    function goTo(page) {
+        document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+        document.getElementById(page).classList.add('active');
+        window.scrollTo({top:0,behavior:'smooth'});
+        if(page==='collaboration') prefillCollab();
+        if(page==='forgot') resetForgotFlow();
+        if(page==='profile') renderProfile();
+    }
+    function startCollab() {
+        goTo(getUser() ? 'collaboration' : 'register');
+    }
+
+    // ── Session (localStorage) ──
+    function getUser() { try { return JSON.parse(localStorage.getItem('dripfit_user')); } catch { return null; } }
+    function setUser(u) { localStorage.setItem('dripfit_user', JSON.stringify(u)); updateUI(); }
+    function logout() { localStorage.removeItem('dripfit_user'); updateUI(); goTo('home'); }
+    function updateUI() {
+        const u = getUser();
+        document.getElementById('loginBtn').style.display = u ? 'none' : '';
+        document.getElementById('registerBtn').style.display = u ? 'none' : '';
+        document.getElementById('homeBtn').style.display = u ? '' : 'none';
+        document.getElementById('assistantBtn').style.display = u ? '' : 'none';
+        document.getElementById('profileBtn').style.display = u ? '' : 'none';
+        document.getElementById('logoutBtn').style.display = u ? '' : 'none';
+        const badge = document.getElementById('userBadge');
+        badge.style.display = u ? '' : 'none';
+        if(u) badge.textContent = u.fullName || u.brandName;
+    }
+    function prefillCollab() {
+        const u = getUser();
+        if(!u) { goTo('login'); return; }
+        document.getElementById('cContact').value = u.fullName || u.brandName || '';
+        document.getElementById('cEmail').value = u.email || '';
+    }
+
+    // ── Comptes (stockés localement) ──
+    function getAccounts() { try { return JSON.parse(localStorage.getItem('dripfit_accounts')) || []; } catch { return []; } }
+    function setAccounts(accounts) {
+        localStorage.setItem('dripfit_accounts', JSON.stringify(accounts));
+    }
+    function saveAccount(acc) {
+        const accounts = getAccounts();
+        accounts.push(acc);
+        setAccounts(accounts);
+    }
+    function isValidEmail(email) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+    function withTimeout(promise, delay, message) {
+        let timeoutId;
+        const timeout = new Promise((_, reject) => {
+            timeoutId = setTimeout(() => reject(new Error(message)), delay);
+        });
+        return Promise.race([promise, timeout]).finally(() => clearTimeout(timeoutId));
+    }
+    function generateResetCode() {
+        return Math.floor(100000 + Math.random() * 900000).toString();
+    }
+    function getResetRequest() {
+        try { return JSON.parse(localStorage.getItem('dripfit_reset_request')); } catch { return null; }
+    }
+    function saveResetRequest(request) {
+        localStorage.setItem('dripfit_reset_request', JSON.stringify(request));
+    }
+    function clearResetRequest() {
+        localStorage.removeItem('dripfit_reset_request');
+    }
+    function findAccountByEmail(email) {
+        return getAccounts().find(account => account.email === email.toLowerCase());
+    }
+    function getApplications() {
+        try { return JSON.parse(localStorage.getItem('dripfit_applications')) || []; } catch { return []; }
+    }
+    function setApplications(applications) {
+        localStorage.setItem('dripfit_applications', JSON.stringify(applications));
+    }
+    function saveApplication(application) {
+        const applications = getApplications();
+        applications.unshift(application);
+        setApplications(applications);
+    }
+    function getUserApplications(email) {
+        return getApplications().filter(application => application.userEmail === email);
+    }
+    function formatShortDate(value) {
+        return new Date(value).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    }
+    function renderProfile() {
+        const u = getUser();
+        if(!u) { goTo('login'); return; }
+
+        const applications = getUserApplications(u.email);
+        document.getElementById('profileName').textContent = u.fullName || u.brandName || 'Partenaire DR1PF1T';
+        document.getElementById('profileEmail').textContent = u.email || 'Email non renseigné';
+        document.getElementById('profileApplicationCount').textContent = applications.length;
+
+        const list = document.getElementById('profileApplications');
+        if(!applications.length) {
+            list.innerHTML = '<div class="empty-state">Aucune candidature envoyée pour le moment. Lancez une proposition et elle apparaîtra ici avec son statut.</div>';
+            return;
+        }
+
+        list.innerHTML = applications.map(application => `
+            <div class="application-row">
+                <div>
+                    <div class="application-title">${escapeHtml(application.brandName || 'Collab DR1PF1T')}</div>
+                    <div class="application-meta">${escapeHtml(application.type || 'Collaboration')} · ${escapeHtml(application.category || 'Catégorie non renseignée')}</div>
+                </div>
+                <div class="application-meta">
+                    ${escapeHtml(application.siret || 'SIRET non renseigné')}<br>
+                    ${escapeHtml(application.createdAt ? formatShortDate(application.createdAt) : 'Date inconnue')}
+                </div>
+                <span class="status-pill">${escapeHtml(application.status || 'reçue')}</span>
+            </div>
+        `).join('');
+    }
+    function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, char => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#039;'
+        }[char]));
+    }
+
+    // ── Collab type ──
+    let selectedType = '';
+    function selectType(card, value) {
+        document.querySelectorAll('.type-card').forEach(c=>c.classList.remove('selected'));
+        card.classList.add('selected');
+        selectedType = value;
+    }
+
+    // ── Alerts ──
+    function showAlert(id, msg) {
+        const el = document.getElementById(id);
+        el.textContent = msg;
+        el.classList.add('show');
+        setTimeout(()=>el.classList.remove('show'), 5000);
+    }
+    function clearAlert(id) {
+        const el = document.getElementById(id);
+        el.textContent = '';
+        el.classList.remove('show');
+    }
+    function showPersistentAlert(id, msg) {
+        const el = document.getElementById(id);
+        el.textContent = msg;
+        el.classList.add('show');
+    }
+    function showSubmitStatus(type, msg) {
+        const el = document.getElementById('collabSubmitStatus');
+        el.textContent = msg;
+        el.className = 'alert show ' + (type === 'success' ? 'alert-success' : 'alert-error');
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    function clearSubmitStatus() {
+        const el = document.getElementById('collabSubmitStatus');
+        el.textContent = '';
+        el.className = 'alert';
+    }
+
+    // ── Loading ──
+    function setLoading(btnId, loading, defaultText) {
+        const btn = document.getElementById(btnId);
+        btn.disabled = loading;
+        btn.innerHTML = loading ? '<span class="spinner"></span> Envoi…' : defaultText;
+    }
+    function normalizeSiret(value) {
+        return (value || '').replace(/\D/g, '').slice(0, 14);
+    }
+    function formatSiret(value) {
+        const digits = normalizeSiret(value);
+        return [digits.slice(0, 3), digits.slice(3, 6), digits.slice(6, 9), digits.slice(9, 14)].filter(Boolean).join(' ');
+    }
+    function isValidSiretChecksum(siret) {
+        if(!/^\d{14}$/.test(siret)) return false;
+        let sum = 0;
+        for(let i = 0; i < siret.length; i++) {
+            let digit = Number(siret[i]);
+            if(i % 2 === 0) {
+                digit *= 2;
+                if(digit > 9) digit -= 9;
+            }
+            sum += digit;
+        }
+        return sum % 10 === 0;
+    }
+    function setSiretStatus(status, message, details = {}) {
+        const el = document.getElementById('siretStatus');
+        if(!el) return;
+        el.textContent = message;
+        el.className = 'siret-status show ' + status;
+        siretValidation = { ...siretValidation, ...details, status };
+    }
+    function clearSiretStatus() {
+        const el = document.getElementById('siretStatus');
+        if(!el) return;
+        el.textContent = 'DR1PF1T vérifie le SIRET automatiquement dès que les 14 chiffres sont saisis.';
+        el.className = 'siret-status';
+        siretValidation = { status: 'idle', number: '', companyName: '', address: '', fallbackAllowed: false };
+    }
+    function getSiretCache(siret) {
+        try {
+            const cached = JSON.parse(localStorage.getItem('dripfit_siret_' + siret));
+            if(cached && Date.now() - cached.checkedAt < SIRET_CACHE_TTL) return cached;
+        } catch {}
+        return null;
+    }
+    function saveSiretCache(siret, data) {
+        try {
+            localStorage.setItem('dripfit_siret_' + siret, JSON.stringify({ ...data, checkedAt: Date.now() }));
+        } catch {}
+    }
+    function getCompanyName(result) {
+        return result.nom_complet || result.nom_raison_sociale || result.denomination || result.nom_entreprise || result.siren || 'Entreprise trouvée';
+    }
+    function getCompanyAddress(establishment) {
+        if(!establishment) return '';
+        return [
+            establishment.adresse,
+            [establishment.code_postal, establishment.libelle_commune || establishment.commune].filter(Boolean).join(' ')
+        ].filter(Boolean).join(' · ');
+    }
+    function getMatchingEstablishment(result, siret) {
+        const matches = result.matching_etablissements || [];
+        return matches.find(establishment => establishment.siret === siret) || (result.siege && result.siege.siret === siret ? result.siege : matches[0] || result.siege || null);
+    }
+    async function validateSiret(siret) {
+        if(siretValidation.number === siret && (siretValidation.status === 'valid' || siretValidation.status === 'warn')) return siretValidation;
+        if(!/^\d{14}$/.test(siret)) {
+            setSiretStatus('error', 'Le SIRET doit contenir exactement 14 chiffres.', { number: siret, fallbackAllowed: false });
+            return siretValidation;
+        }
+        if(!isValidSiretChecksum(siret)) {
+            setSiretStatus('error', 'Ce SIRET ne passe pas la clé de contrôle officielle.', { number: siret, fallbackAllowed: false });
+            return siretValidation;
+        }
+
+        const cached = getSiretCache(siret);
+        if(cached) {
+            setSiretStatus('valid', 'SIRET confirmé : ' + cached.companyName + (cached.address ? ' · ' + cached.address : ''), cached);
+            return siretValidation;
+        }
+
+        setSiretStatus('loading', 'Vérification automatique du SIRET en cours…', { number: siret, fallbackAllowed: false });
+        try {
+            const response = await withTimeout(fetch(SIRET_API_URL + '?q=' + encodeURIComponent(siret) + '&per_page=1&limite_matching_etablissements=1', {
+                headers: { accept: 'application/json' }
+            }), 9000, 'API SIRET indisponible pour le moment.');
+            if(!response.ok) throw new Error('API SIRET : code ' + response.status);
+
+            const payload = await response.json();
+            const results = payload.results || [];
+            const result = results[0];
+            if(!result) {
+                setSiretStatus('error', 'Aucune entreprise trouvée avec ce SIRET.', { number: siret, fallbackAllowed: false });
+                return siretValidation;
+            }
+
+            const establishment = getMatchingEstablishment(result, siret);
+            const companyName = getCompanyName(result);
+            const address = getCompanyAddress(establishment);
+            const companyActive = !result.etat_administratif || result.etat_administratif === 'A';
+            const establishmentActive = !establishment || !establishment.etat_administratif || establishment.etat_administratif === 'A';
+            if(!companyActive || !establishmentActive) {
+                setSiretStatus('error', 'SIRET trouvé, mais l’établissement semble fermé ou inactif.', {
+                    number: siret,
+                    companyName,
+                    address,
+                    fallbackAllowed: false
+                });
+                return siretValidation;
+            }
+
+            const verified = {
+                number: siret,
+                companyName,
+                address,
+                source: 'API Recherche d’entreprises',
+                fallbackAllowed: false
+            };
+            saveSiretCache(siret, verified);
+            setSiretStatus('valid', 'SIRET confirmé : ' + companyName + (address ? ' · ' + address : ''), verified);
+            return siretValidation;
+        } catch(error) {
+            console.warn(error);
+            setSiretStatus('warn', 'SIRET valide en apparence. La vérification officielle est indisponible, mais le site a contrôlé les 14 chiffres et la clé SIRET.', {
+                number: siret,
+                companyName: 'Non confirmé par API',
+                address: '',
+                source: 'Contrôle local SIRET',
+                fallbackAllowed: true
+            });
+            return siretValidation;
+        }
+    }
+    function handleSiretInput() {
+        const input = document.getElementById('cSiret');
+        const siret = normalizeSiret(input.value);
+        input.value = formatSiret(siret);
+        clearTimeout(siretTimer);
+
+        if(!siret) { clearSiretStatus(); return; }
+        if(siret.length < 14) {
+            setSiretStatus('warn', 'Encore ' + (14 - siret.length) + ' chiffre(s) avant la vérification automatique.', { number: siret, fallbackAllowed: false });
+            return;
+        }
+        if(!isValidSiretChecksum(siret)) {
+            setSiretStatus('error', 'Ce SIRET ne passe pas la clé de contrôle officielle.', { number: siret, fallbackAllowed: false });
+            return;
+        }
+
+        siretTimer = setTimeout(() => validateSiret(siret), 350);
+    }
+    async function requireVerifiedSiret(siret) {
+        const result = await validateSiret(siret);
+        if(result.status === 'valid') return result;
+        if(result.status === 'warn' && result.fallbackAllowed) return result;
+        showSubmitStatus('error', 'Le SIRET doit être vérifié automatiquement avant l’envoi.');
+        return null;
+    }
+    function showForgotStep(step) {
+        document.getElementById('resetEmailStep').style.display = step === 'email' ? 'block' : 'none';
+        document.getElementById('resetCodeStep').style.display = step === 'code' ? 'block' : 'none';
+        document.getElementById('resetPasswordStep').style.display = step === 'password' ? 'block' : 'none';
+        clearAlert('forgotError');
+        clearAlert('forgotSuccess');
+    }
+    function resetForgotFlow() {
+        document.getElementById('resetEmail').value = '';
+        document.getElementById('resetCode').value = '';
+        document.getElementById('resetNewPassword').value = '';
+        document.getElementById('resetConfirmPassword').value = '';
+        showForgotStep('email');
+    }
+    function getResetDetail(error) {
+        const parts = [];
+        if (error && error.status) parts.push('code ' + error.status);
+        if (error && error.text) parts.push(error.text);
+        if (error && error.message) parts.push(error.message);
+        return parts.length ? ' Détail : ' + parts.join(' - ') : '';
+    }
+
+    // ── Register ──
+    function register() {
+        const fullName = document.getElementById('regBrand').value.trim();
+        const email = document.getElementById('regEmail').value.trim().toLowerCase();
+        const pass = document.getElementById('regPassword').value;
+        if(!fullName||!email||!pass) return showAlert('registerError','Tous les champs sont requis.');
+        if(!isValidEmail(email)) return showAlert('registerError','Renseigne un email valide.');
+        if(pass.length<8) return showAlert('registerError','Le mot de passe doit faire au moins 8 caractères.');
+        const accounts = getAccounts();
+        if(accounts.find(a=>a.email===email)) return showAlert('registerError','Cet email est déjà utilisé.');
+
+        saveAccount({ email, password: pass, fullName });
+        setUser({ email, fullName });
+        document.getElementById('regBrand').value='';
+        document.getElementById('regEmail').value='';
+        document.getElementById('regPassword').value='';
+        goTo('collab');
+    }
+
+    // ── Login ──
+    function login() {
+        const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+        const pass = document.getElementById('loginPassword').value;
+        clearAlert('loginSuccess');
+        if(!email||!pass) return showAlert('loginError','Email et mot de passe requis.');
+        let accounts = [];
+        try {
+            accounts = JSON.parse(localStorage.getItem('dripfit_accounts')) || [];
+        } catch(e) {
+            return showAlert('loginError', 'Impossible d\'accéder aux données. Vérifie que les cookies/stockage local sont autorisés dans ton navigateur.');
+        }
+        if(accounts.length === 0) {
+            return showAlert('loginError', 'Aucun compte trouvé. Tu dois d\'abord t\'inscrire.');
+        }
+        const user = accounts.find(a=>a.email===email && a.password===pass);
+        if(!user) return showAlert('loginError','Email ou mot de passe incorrect.');
+        setUser({ email: user.email, fullName: user.fullName || user.brandName || '' });
+        document.getElementById('loginEmail').value='';
+        document.getElementById('loginPassword').value='';
+        goTo('collab');
+    }
+
+    // ── Forgot password ──
+    async function sendResetCode() {
+        clearAlert('forgotError');
+        clearAlert('forgotSuccess');
+        const email = document.getElementById('resetEmail').value.trim().toLowerCase();
+        if(!email) return showAlert('forgotError', 'Renseigne l’email du compte.');
+        if(!isValidEmail(email)) return showAlert('forgotError', 'Renseigne un email valide.');
+
+        const account = findAccountByEmail(email);
+        if(!account) return showAlert('forgotError', 'Aucun compte n’existe avec cet email.');
+
+        setLoading('resetSendSubmit', true, 'Modifier le mot de passe →');
+        try {
+            if (!window.emailjs) throw new Error('EmailJS non chargé');
+
+            const code = generateResetCode();
+            const expiresAt = Date.now() + RESET_CODE_TTL;
+            saveResetRequest({ email, code, expiresAt });
+
+            await withTimeout(emailjs.send(EMAILJS_SERVICE, EMAILJS_TEMPLATE, {
+                to_email: email,
+                reply_to: 'litopiadiego@gmail.com',
+                subject: 'Code de réinitialisation DR1PF1T',
+                type_action: 'MOT DE PASSE OUBLIÉ',
+                full_name: account.fullName || account.brandName || 'Utilisateur DR1PF1T',
+                brand_name: account.fullName || account.brandName || 'Utilisateur DR1PF1T',
+                contact_email: email,
+                collab_type: '—',
+                contact_name: account.fullName || account.brandName || '—',
+                siret_number: '—',
+                phone: '—',
+                social: '—',
+                category: '—',
+                products: '—',
+                budget: '—',
+                period: '—',
+                message_text: 'Ton code de réinitialisation est : ' + code,
+                all_details: [
+                    'DR1PF1T - Réinitialisation du mot de passe',
+                    '',
+                    'Ton code est : ' + code,
+                    '',
+                    'Ce code est valable 10 minutes.',
+                    'Si tu n’as pas demandé ce changement, ignore ce mail.'
+                ].join('\n'),
+                date: new Date().toLocaleString('fr-FR')
+            }), 20000, 'EmailJS ne répond pas. Réessaie dans quelques secondes.');
+
+            showForgotStep('code');
+            showPersistentAlert('forgotSuccess', 'Code envoyé. Vérifie ta boîte mail, puis entre le code reçu.');
+        } catch(e) {
+            showAlert('forgotError', 'Le code n’a pas pu être envoyé.' + getResetDetail(e));
+            console.error(e);
+        } finally {
+            setLoading('resetSendSubmit', false, 'Modifier le mot de passe →');
+        }
+    }
+    function verifyResetCode() {
+        clearAlert('forgotError');
+        clearAlert('forgotSuccess');
+        const request = getResetRequest();
+        const code = document.getElementById('resetCode').value.trim();
+        if(!request) return showAlert('forgotError', 'Demande un nouveau code.');
+        if(Date.now() > request.expiresAt) {
+            clearResetRequest();
+            showForgotStep('email');
+            return showAlert('forgotError', 'Le code a expiré. Demande un nouveau code.');
+        }
+        if(!code) return showAlert('forgotError', 'Entre le code reçu par mail.');
+        if(code !== request.code) return showAlert('forgotError', 'Code incorrect.');
+
+        showForgotStep('password');
+        showPersistentAlert('forgotSuccess', 'Code validé. Choisis ton nouveau mot de passe.');
+    }
+    function changeForgotPassword() {
+        clearAlert('forgotError');
+        clearAlert('forgotSuccess');
+        const request = getResetRequest();
+        if(!request || Date.now() > request.expiresAt) {
+            clearResetRequest();
+            showForgotStep('email');
+            return showAlert('forgotError', 'Le code a expiré. Demande un nouveau code.');
+        }
+
+        const newPassword = document.getElementById('resetNewPassword').value;
+        const confirmPassword = document.getElementById('resetConfirmPassword').value;
+        if(newPassword.length < 8) return showAlert('forgotError', 'Le nouveau mot de passe doit faire au moins 8 caractères.');
+        if(newPassword !== confirmPassword) return showAlert('forgotError', 'Les deux mots de passe ne correspondent pas.');
+
+        const accounts = getAccounts();
+        const index = accounts.findIndex(account => account.email === request.email);
+        if(index === -1) {
+            clearResetRequest();
+            showForgotStep('email');
+            return showAlert('forgotError', 'Compte introuvable. Recommence la demande.');
+        }
+
+        accounts[index].password = newPassword;
+        setAccounts(accounts);
+        clearResetRequest();
+        resetForgotFlow();
+        goTo('login');
+        setTimeout(() => showPersistentAlert('loginSuccess', 'Mot de passe modifié. Connecte-toi avec le nouveau mot de passe.'), 250);
+    }
+
+    // ── Submit Collab ──
+    async function submitCollab() {
+        clearSubmitStatus();
+        const submitBtn = document.getElementById('collabSubmit');
+        if (submitBtn.disabled) return;
+        const u = getUser();
+        if(!u) { goTo('login'); return; }
+        if(!selectedType) return showSubmitStatus('error','Choisis un mode de collaboration.');
+        const fullName = u.fullName || u.brandName || document.getElementById('cContact').value.trim();
+        const brandName = document.getElementById('cBrand').value.trim();
+        const contact = document.getElementById('cContact').value.trim();
+        const siret = document.getElementById('cSiret').value.replace(/\s/g, '');
+        const contactEmail = document.getElementById('cEmail').value.trim().toLowerCase() || u.email;
+        const category = document.getElementById('cCategory').value;
+        const products = document.getElementById('cProducts').value.trim();
+        if(!brandName) return showSubmitStatus('error','Renseigne le nom de la marque ou du projet.');
+        if(!contact) return showSubmitStatus('error','Renseigne le nom de la personne de contact.');
+        if(!siret) return showSubmitStatus('error','Renseigne le numéro SIRET de l’entreprise.');
+        if(!/^\d{14}$/.test(siret)) return showSubmitStatus('error','Le numéro SIRET doit contenir exactement 14 chiffres.');
+        const siretCheck = await requireVerifiedSiret(siret);
+        if(!siretCheck) return;
+        if(!contactEmail) return showSubmitStatus('error','Renseigne un email de contact.');
+        if(!isValidEmail(contactEmail)) return showSubmitStatus('error','Renseigne un email de contact valide.');
+        if(!category) return showSubmitStatus('error','Sélectionne une catégorie de produits.');
+        if(!products) return showSubmitStatus('error','Décris les produits à promouvoir.');
+
+        setLoading('collabSubmit', true, 'Envoyer la proposition →');
+        showSubmitStatus('success', 'Envoi de la candidature en cours...');
+        try {
+            if (!window.emailjs) {
+                throw new Error('EmailJS non chargé');
+            }
+
+            const phone = document.getElementById('cPhone').value || '—';
+            const social = document.getElementById('cSocial').value || '—';
+            const logoLink = document.getElementById('cLogoLink').value.trim() || '—';
+            const assetsLink = document.getElementById('cAssetsLink').value.trim() || '—';
+            const briefLink = document.getElementById('cBriefLink').value.trim() || '—';
+            const budget = document.getElementById('cBudget').value || 'Non défini';
+            const period = document.getElementById('cPeriod').value || '—';
+            const messageText = document.getElementById('cMessage').value || '—';
+            const date = new Date().toLocaleString('fr-FR');
+            const allDetails = [
+                'Type : NOUVELLE COLLABORATION',
+                'Date : ' + date,
+                '',
+                'Nom et prénom : ' + fullName,
+                'Email : ' + contactEmail,
+                'Contact : ' + contact,
+                'Téléphone : ' + phone,
+                'Marque / projet : ' + brandName,
+                'SIRET : ' + siret,
+                'SIRET vérifié : ' + (siretCheck.status === 'valid' ? 'Oui - API Recherche d’entreprises' : 'Contrôle local - API indisponible'),
+                'Entreprise détectée : ' + (siretCheck.companyName || '—'),
+                'Adresse détectée : ' + (siretCheck.address || '—'),
+                'Site / réseau : ' + social,
+                'Logo : ' + logoLink,
+                'Visuels produits : ' + assetsLink,
+                'Brief / dossier créatif : ' + briefLink,
+                '',
+                'Type de collaboration : ' + selectedType,
+                'Catégorie : ' + category,
+                'Produits : ' + products,
+                'Budget : ' + budget,
+                'Période souhaitée : ' + period,
+                '',
+                'Message :',
+                messageText
+            ].join('\n');
+
+            await withTimeout(emailjs.send(EMAILJS_SERVICE, EMAILJS_TEMPLATE, {
+                to_email: 'litopiadiego@gmail.com',
+                reply_to: contactEmail,
+                subject: '🔥 NOUVELLE COLLAB — ' + brandName + ' — ' + fullName,
+                type_action: 'NOUVELLE COLLABORATION',
+                full_name: fullName,
+                brand_name: brandName,
+                contact_email: contactEmail,
+                collab_type: selectedType,
+                contact_name: contact,
+                siret_number: siret,
+                siret_company: siretCheck.companyName || '—',
+                siret_status: siretCheck.status === 'valid' ? 'validé automatiquement' : 'contrôle local',
+                phone: phone,
+                social: social,
+                logo_link: logoLink,
+                assets_link: assetsLink,
+                brief_link: briefLink,
+                category: category,
+                products: products,
+                budget: budget,
+                period: period,
+                message_text: messageText,
+                all_details: allDetails,
+                date: date
+            }), 20000, 'EmailJS ne répond pas. Réessaie dans quelques secondes.');
+
+            let confirmationStatus = 'envoyé';
+            try {
+                await withTimeout(emailjs.send(EMAILJS_SERVICE, EMAILJS_TEMPLATE, {
+                    to_email: contactEmail,
+                    reply_to: 'litopiadiego@gmail.com',
+                    subject: 'Candidature DR1PF1T reçue — ' + brandName,
+                    type_action: 'CONFIRMATION CANDIDATURE',
+                    full_name: fullName,
+                    brand_name: brandName,
+                    contact_email: contactEmail,
+                    collab_type: selectedType,
+                    contact_name: contact,
+                    siret_number: siret,
+                    siret_company: siretCheck.companyName || '—',
+                    siret_status: siretCheck.status === 'valid' ? 'validé automatiquement' : 'contrôle local',
+                    phone: phone,
+                    social: social,
+                    logo_link: logoLink,
+                    assets_link: assetsLink,
+                    brief_link: briefLink,
+                    category: category,
+                    products: products,
+                    budget: budget,
+                    period: period,
+                    message_text: messageText,
+                    all_details: [
+                        'DR1PF1T - Confirmation de candidature',
+                        '',
+                        'Votre candidature a bien été reçue.',
+                        'Marque / projet : ' + brandName,
+                        'Type de collaboration : ' + selectedType,
+                        'SIRET : ' + siret,
+                        'Liens reçus :',
+                        'Logo : ' + logoLink,
+                        'Visuels produits : ' + assetsLink,
+                        'Brief : ' + briefLink,
+                        'Statut : reçue',
+                        '',
+                        'DR1PF1T revient vers vous après analyse du dossier.'
+                    ].join('\n'),
+                    date: date
+                }), 20000, 'EmailJS ne répond pas pour la confirmation.');
+            } catch(confirmationError) {
+                confirmationStatus = 'non envoyé';
+                console.warn(confirmationError);
+            }
+
+            saveApplication({
+                id: 'DR1PF1T-' + Date.now(),
+                userEmail: u.email,
+                brandName,
+                contact,
+                contactEmail,
+                siret,
+                siretCompany: siretCheck.companyName || '',
+                type: selectedType,
+                category,
+                products,
+                logoLink,
+                assetsLink,
+                briefLink,
+                budget,
+                period,
+                messageText,
+                status: 'reçue',
+                confirmationStatus,
+                createdAt: new Date().toISOString()
+            });
+            showSubmitStatus('success', 'Votre candidature a bien été envoyée.');
+            document.getElementById('collabFormArea').style.display='none';
+            document.getElementById('collabSuccessScreen').style.display='block';
+            document.getElementById('collabSuccessScreen').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } catch(e) {
+            const detailParts = [];
+            if (e && e.status) detailParts.push('code ' + e.status);
+            if (e && e.text) detailParts.push(e.text);
+            if (e && e.message) detailParts.push(e.message);
+            const detail = detailParts.length ? ' Détail : ' + detailParts.join(' - ') : '';
+            showSubmitStatus('error','La candidature n’a pas été envoyée. Vérifie ta connexion ou la configuration EmailJS.' + detail);
+            console.error(e);
+        } finally {
+            setLoading('collabSubmit', false, 'Envoyer la proposition →');
+        }
+    }
+
+    function resetCollab() {
+        selectedType='';
+        document.querySelectorAll('.type-card').forEach(c=>c.classList.remove('selected'));
+        document.getElementById('cBrand').value='';
+        document.getElementById('cContact').value='';
+        document.getElementById('cSiret').value='';
+        clearSiretStatus();
+        document.getElementById('cPhone').value='';
+        document.getElementById('cSocial').value='';
+        document.getElementById('cLogoLink').value='';
+        document.getElementById('cAssetsLink').value='';
+        document.getElementById('cBriefLink').value='';
+        document.getElementById('cCategory').value='';
+        document.getElementById('cProducts').value='';
+        document.getElementById('cBudget').value='';
+        document.getElementById('cPeriod').value='';
+        document.getElementById('cMessage').value='';
+        clearSubmitStatus();
+        document.getElementById('collabFormArea').style.display='block';
+        document.getElementById('collabSuccessScreen').style.display='none';
+        goTo('home');
+    }
+
+    document.addEventListener('keydown', e => {
+        if(e.key!=='Enter') return;
+        const active = document.querySelector('.page.active');
+        if(active.id==='register') register();
+        if(active.id==='login') login();
+        if(active.id==='forgot') {
+            if(document.getElementById('resetEmailStep').style.display !== 'none') sendResetCode();
+            else if(document.getElementById('resetCodeStep').style.display !== 'none') verifyResetCode();
+            else changeForgotPassword();
+        }
+    });
+
+    document.getElementById('cSiret').addEventListener('input', handleSiretInput);
+    document.getElementById('cSiret').addEventListener('blur', () => {
+        const siret = normalizeSiret(document.getElementById('cSiret').value);
+        if(siret.length === 14) validateSiret(siret);
+    });
+
+    updateUI();
+
+    // ── Mobile swipe hints ──
+    function isMobile() { return window.innerWidth <= 768; }
+    function showSwipeHints() {
+        const hints = document.querySelectorAll('.swipe-hint');
+        hints.forEach(h => h.style.display = isMobile() ? 'flex' : 'none');
+    }
+    showSwipeHints();
+    window.addEventListener('resize', showSwipeHints);
+
+    // ── Vérification localStorage au démarrage ──
+    (function checkStorage() {
+        try {
+            localStorage.setItem('_test', '1');
+            localStorage.removeItem('_test');
+        } catch(e) {
+            console.warn('localStorage indisponible. La connexion ne fonctionnera pas.');
+            // Afficher un avertissement discret
+            const banner = document.createElement('div');
+            banner.style.cssText = 'position:fixed;bottom:0;left:0;right:0;background:#ff1744;color:#fff;font-family:DM Mono,monospace;font-size:11px;padding:10px 20px;text-align:center;z-index:9999;';
+            banner.textContent = '⚠️ Le stockage local est désactivé dans ce navigateur. La connexion et l\'inscription ne fonctionneront pas. Active les cookies ou ouvre dans un autre navigateur.';
+            document.body.appendChild(banner);
+        }
+    })();
+
+    // ── Chat IA ──
+    const chatResponses = {
+        tiktok: [
+            "Pour les questions liées à TikTok, je peux vous aider avec votre stratégie de contenu, les collaborations TikTok, et la gestion de votre compte.",
+            "Besoin d'aide pour une collaboration TikTok ? Je peux vous conseiller sur les meilleures pratiques."
+        ],
+        collaboration: [
+            "Je peux vous aider avec vos demandes de collaboration, les types de projets, les budgets, et les conditions.",
+            "Pour proposer une collaboration, utilisez le formulaire disponible après vous être connecté."
+        ],
+        compte: [
+            "Pour des questions sur votre compte DR1PF1T, votre profil ou vos informations, je suis là pour vous aider.",
+            "Vous pouvez gérer votre compte depuis la page Profil après vous être connecté."
+        ],
+        application: [
+            "Vos candidatures et demandes de collaboration sont enregistrées et suivi dans votre profil.",
+            "Vous pouvez consulter l'historique de vos applications à tout moment."
+        ]
+    };
+
+    const keywords = {
+        tiktok: ['tiktok', 'tik tok', 'video', 'contenu', 'followers', 'engagement'],
+        collaboration: ['collaboration', 'collab', 'projet', 'partnership', 'partenariat', 'proposer'],
+        compte: ['compte', 'profil', 'email', 'mot de passe', 'inscription', 'connexion'],
+        application: ['application', 'candidature', 'demande', 'envoyé', 'reçu', 'historique']
+    };
+
+    function toggleChat() {
+        const window = document.querySelector('.chat-window');
+        window.classList.toggle('active');
+    }
+
+    // Alias pour le bouton du header
+    function toggleChatWindow() {
+        toggleChat();
+    }
+
+    function isRelevantQuestion(message) {
+        const msg = message.toLowerCase();
+        for (let category in keywords) {
+            if (keywords[category].some(kw => msg.includes(kw))) {
+                return { relevant: true, category };
+            }
+        }
+        return { relevant: false };
+    }
+
+    function getChatResponse(message) {
+        const check = isRelevantQuestion(message);
+        
+        if (!check.relevant) {
+            return "Je suis désolé, je ne peux répondre qu'aux questions concernant votre compte DR1PF1T, les collaborations, et TikTok. Pouvez-vous préciser votre question ? 😊";
+        }
+
+        const category = check.category;
+        const responses = chatResponses[category];
+        return responses[Math.floor(Math.random() * responses.length)];
+    }
+
+    function addChatMessage(message, isUser = false) {
+        console.log(`➕ Ajout message ${isUser ? 'USER' : 'BOT'}:`, message);
+        const messagesDiv = document.querySelector('.chat-messages');
+        if (!messagesDiv) {
+            console.error("❌ chat-messages NOT trouvé!");
+            return;
+        }
+        const msgDiv = document.createElement('div');
+        msgDiv.className = `chat-message ${isUser ? 'user' : 'bot'}`;
+        msgDiv.textContent = message;
+        messagesDiv.appendChild(msgDiv);
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        console.log("✅ Message ajouté");
+    }
+
+    function sendChatMessage() {
+        console.log("📨 Envoi du message...");
+        const input = document.querySelector('.chat-input input');
+        const message = input.value.trim();
+        
+        console.log("Message:", message);
+        
+        if (!message) {
+            console.log("❌ Message vide");
+            return;
+        }
+
+        console.log("✅ Ajout du message utilisateur");
+        addChatMessage(message, true);
+        input.value = '';
+
+        // Simuler un délai de réponse
+        setTimeout(() => {
+            console.log("🤖 Génération de la réponse");
+            const response = getChatResponse(message);
+            console.log("Réponse:", response);
+            addChatMessage(response, false);
+        }, 300);
+    }
+
+    // Event listeners du chat - Attendre que le DOM soit chargé
+    function setupChatListeners() {
+        console.log("⚙️ Configuration des event listeners du chat");
+        
+        const chatButton = document.querySelector('.chat-button');
+        if(chatButton) {
+            chatButton.addEventListener('click', toggleChat);
+            console.log("✅ Chat button trouvé");
+        } else {
+            console.log("❌ Chat button NOT trouvé");
+        }
+        
+        const chatCloseBtn = document.querySelector('.chat-close');
+        if(chatCloseBtn) {
+            chatCloseBtn.addEventListener('click', toggleChat);
+            console.log("✅ Chat-close button trouvé");
+        } else {
+            console.log("❌ Chat-close button NOT trouvé");
+        }
+        
+        const chatInputBtn = document.querySelector('.chat-input button');
+        if(chatInputBtn) {
+            chatInputBtn.addEventListener('click', sendChatMessage);
+            console.log("✅ Chat input button trouvé");
+        } else {
+            console.log("❌ Chat input button NOT trouvé");
+        }
+        
+        const chatInputField = document.querySelector('.chat-input input');
+        if(chatInputField) {
+            chatInputField.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') sendChatMessage();
+            });
+            console.log("✅ Chat input field trouvé");
+        } else {
+            console.log("❌ Chat input field NOT trouvé");
+        }
+    }
+
+    // Message de bienvenue du chat
+    function initChat() {
+        setTimeout(() => {
+            console.log("💬 Bienvenue du chat");
+            addChatMessage("Bonjour! 👋 Je suis l'assistant DR1PF1T. Je peux répondre à vos questions sur les collaborations, votre compte TikTok, et bien plus. Comment puis-je vous aider ?", false);
+        }, 500);
+    }
+
+    // Attendre que le DOM soit prêt
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log("📄 DOM prêt");
+            setupChatListeners();
+            initChat();
+        });
+    } else {
+        console.log("📄 DOM déjà prêt");
+        setupChatListeners();
+        initChat();
+    }
+</script>
+
+<!-- Chat Widget Float -->
+<div class="chat-widget">
+    <button class="chat-button" title="Assistant IA">💬</button>
+    <div class="chat-window">
+        <div class="chat-header">
+            Assistant DR1PF1T
+            <button class="chat-close">✕</button>
+        </div>
+        <div class="chat-messages"></div>
+        <div class="chat-input">
+            <input type="text" placeholder="Votre question...">
+            <button>Envoyer</button>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
